@@ -2,44 +2,147 @@
     "openapi": "3.0.0",
     "info": {
         "title": "API Documentation",
-        "description": "",
+        "description": "People related endpoints",
         "contact": {
             "email": "contact@example.com"
         },
         "version": "1.0.0"
     },
     "paths": {
-        "/api/people": {
+        "/api/people/recommended": {
             "get": {
                 "tags": [
                     "People"
                 ],
-                "summary": "Get list of people",
-                "operationId": "48f7032d1333ee6a10b694ad02ce52ef",
-                "responses": {
-                    "200": {
-                        "description": "Successful operation"
+                "summary": "List recommended people (paginated)",
+                "operationId": "e9ee91323659439fb15215c3f72942b1",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
                     }
-                }
-            },
-            "put": {
-                "tags": [
-                    "People"
                 ],
-                "summary": "Put data of people",
-                "operationId": "c828092f96e93af01a2a6ed1ddc738fb",
                 "responses": {
                     "200": {
-                        "description": "Successful operation"
+                        "description": "Paginated list"
                     }
                 }
-            },
+            }
+        },
+        "/api/people/{person}/like": {
             "post": {
                 "tags": [
                     "People"
                 ],
-                "summary": "Get detail of people",
-                "operationId": "498a58f2fd3fa5718c3af15f80f48500",
+                "summary": "Like a person",
+                "operationId": "949e15bdb47e1f8689f917d85294c1e2",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liked"
+                    }
+                }
+            }
+        },
+        "/api/people/{person}/dislike": {
+            "post": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "Dislike a person",
+                "operationId": "b534611188d4924dce8587394469643f",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Disliked"
+                    }
+                }
+            }
+        },
+        "/api/people/liked": {
+            "get": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "List people liked by current user",
+                "operationId": "38519728dc0f5b1e6338049042887b59",
+                "responses": {
+                    "200": {
+                        "description": "List"
+                    }
+                }
+            }
+        },
+        "/api/people": {
+            "post": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "Create person (with pictures)",
+                "operationId": "92a71548e58ec89773b000d1921229f3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "age": {
+                                        "type": "integer"
+                                    },
+                                    "location": {
+                                        "type": "string"
+                                    },
+                                    "pictures[]": {
+                                        "description": "Multiple images",
+                                        "type": "file",
+                                        "collectionFormat": "multi"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    }
+                }
+            }
+        },
+        "/api/people/{person}": {
+            "get": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "show single person",
+                "operationId": "eb6a87d13bb66128aeb245b9081913aa",
                 "responses": {
                     "200": {
                         "description": "Successful operation"
@@ -50,8 +153,8 @@
                 "tags": [
                     "People"
                 ],
-                "summary": "Delete data of people",
-                "operationId": "802075cd81cdf5f4f5f3c15b73297079",
+                "summary": "delete person",
+                "operationId": "86aad64e21a3d78a4696d405cd26967d",
                 "responses": {
                     "200": {
                         "description": "Successful operation"
@@ -62,8 +165,8 @@
                 "tags": [
                     "People"
                 ],
-                "summary": "Patch data of people",
-                "operationId": "40fe86f261a246a59f10420df3485b14",
+                "summary": "update person (partial)",
+                "operationId": "7c4aad1982a0ad5f4821548645fa7419",
                 "responses": {
                     "200": {
                         "description": "Successful operation"
