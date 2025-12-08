@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Controller handles:
+ * This controller are handles:
  * - CRUD for Person
  * - recommended (paginated)
  * - like / dislike
  * - liked list for current user
  *
- * Note: controllers are protected by sanctum.
+ * Note: this controllers are protected by sanctum auth.
  */
 
 /**
@@ -28,9 +28,31 @@ use Illuminate\Support\Facades\DB;
  *          email="contact@example.com"
  *      )
  * )
+ * 
+ * @OA\SecurityScheme(
+ *     securityScheme="bearerAuth",
+ *     type="http",
+ *     scheme="bearer",
+ *     bearerFormat="JWT"
+ * )
  */
 class PersonController extends Controller
 {
+    /**
+     * @OA\Get(
+     *     path="/api/people",
+     *     tags={"People"},
+     *     summary="Listing all of the people (paginated)",
+     *     security={{ "bearerAuth": {} }},
+     *   @OA\Parameter(
+     *     name="per_page",
+     *     in="query",
+     *     description="Items per page",
+     *     @OA\Schema(type="integer", default=10)
+     *   ),
+     *   @OA\Response(response=200, description="Paginated list")
+     * )
+     */
     public function index(Request $request)
     {
         // full listing (paginated)
@@ -43,7 +65,8 @@ class PersonController extends Controller
      * @OA\Get(
      *     path="/api/people/recommended",
      *     tags={"People"},
-     *   summary="List recommended people (paginated)",
+     *     summary="List recommended people (paginated)",
+     *     security={{ "bearerAuth": {} }},
      *   @OA\Parameter(
      *     name="per_page",
      *     in="query",
@@ -55,22 +78,42 @@ class PersonController extends Controller
      */
     public function recommended(Request $request)
     {
-        /* $perPage = (int) $request->query('per_page', 10);
+        $perPage = (int) $request->query('per_page', 10);
 
         // RAND() works in SQLite and MySQL; PostgreSQL would need RANDOM()
         $people = Person::orderByDesc('likes_count')
             ->orderByRaw('RANDOM()')
             ->paginate($perPage);
 
-        return response()->json($people); */
-        return response()->json(['ok' => true]);
+        return response()->json($people);
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/people/liked",
+     *      tags={"People"},
+     *      summary="List people liked by current user",
+     *      security={{ "bearerAuth": {} }},
+     *   @OA\Response(response=200, description="List")
+     * )
+     */
+    public function liked(Request $request)
+    {
+        $userId = auth()->id();
+
+        $people = Person::whereHas('likes', function ($q) use ($userId) {
+            $q->where('user_id', $userId)->where('is_like', true);
+        })->get();
+
+        return response()->json($people);
     }
 
     /**
      * @OA\Post(
-     *   path="/api/people/{person}/like",
-     *   tags={"People"},
-     *   summary="Like a person",
+     *      path="/api/people/{person}/like",
+     *      tags={"People"},
+     *      summary="Like a person",
+     *      security={{ "bearerAuth": {} }},
      *   @OA\Parameter(name="person", in="path", required=true, @OA\Schema(type="integer")),
      *   @OA\Response(response=200, description="Liked")
      * )
@@ -107,9 +150,10 @@ class PersonController extends Controller
 
     /**
      * @OA\Post(
-     *   path="/api/people/{person}/dislike",
-     *   tags={"People"},
-     *   summary="Dislike a person",
+     *      path="/api/people/{person}/dislike",
+     *      tags={"People"},
+     *      summary="Dislike a person",
+     *      security={{ "bearerAuth": {} }},
      *   @OA\Parameter(name="person", in="path", required=true, @OA\Schema(type="integer")),
      *   @OA\Response(response=200, description="Disliked")
      * )
@@ -143,29 +187,11 @@ class PersonController extends Controller
     }
 
     /**
-     * @OA\Get(
-     *   path="/api/people/liked",
-     *   tags={"People"},
-     *   summary="List people liked by current user",
-     *   @OA\Response(response=200, description="List")
-     * )
-     */
-    public function liked(Request $request)
-    {
-        $userId = auth()->id();
-
-        $people = Person::whereHas('likes', function ($q) use ($userId) {
-            $q->where('user_id', $userId)->where('is_like', true);
-        })->get();
-
-        return response()->json($people);
-    }
-
-    /**
      * @OA\Post(
-     *   path="/api/people",
-     *   tags={"People"},
-     *   summary="Create person (with pictures)",
+     *      path="/api/people",
+     *      tags={"People"},
+     *      summary="Create person (with pictures)",
+     *      security={{ "bearerAuth": {} }},
      *   @OA\RequestBody(
      *     required=true,
      *     @OA\MediaType(
@@ -209,9 +235,20 @@ class PersonController extends Controller
 
     /**
      * @OA\Patch(
-     *     path="/api/people/{person}",
-     *     tags={"People"},
-     *     summary="update person (partial)",
+     *      path="/api/people/{person}",
+     *      tags={"People"},
+     *      summary="update person (partial)",
+     *      security={{ "bearerAuth": {} }},
+     *   @OA\Parameter(name="person", in="path", required=true, @OA\Schema(type="integer")),
+     *   @OA\RequestBody(
+     *       required=true,
+     *       @OA\JsonContent(
+     *           required={"name","age"},
+     *           @OA\Property(property="name", type="string", example="Anton"),
+     *           @OA\Property(property="age", type="integer", example="25"),
+     *           @OA\Property(property="location", type="string", example="bali")
+     *       )
+     *   ),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation"
@@ -258,9 +295,11 @@ class PersonController extends Controller
 
     /**
      * @OA\Get(
-     *     path="/api/people/{person}",
-     *     tags={"People"},
-     *     summary="show single person",
+     *      path="/api/people/{person}",
+     *      tags={"People"},
+     *      summary="show single person",
+     *      security={{ "bearerAuth": {} }},
+     *     @OA\Parameter(name="person", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation"
@@ -274,9 +313,11 @@ class PersonController extends Controller
 
     /**
      * @OA\Delete(
-     *     path="/api/people/{person}",
-     *     tags={"People"},
-     *     summary="delete person",
+     *      path="/api/people/{person}",
+     *      tags={"People"},
+     *      summary="delete person",
+     *      security={{ "bearerAuth": {} }},
+     *     @OA\Parameter(name="person", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation"

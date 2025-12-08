@@ -9,13 +9,13 @@
         "version": "1.0.0"
     },
     "paths": {
-        "/api/people/recommended": {
+        "/api/people": {
             "get": {
                 "tags": [
                     "People"
                 ],
-                "summary": "List recommended people (paginated)",
-                "operationId": "e9ee91323659439fb15215c3f72942b1",
+                "summary": "Listing all of the people (paginated)",
+                "operationId": "55f6f7c0a6d6a11cd56da8c7e7513f41",
                 "parameters": [
                     {
                         "name": "per_page",
@@ -31,72 +31,13 @@
                     "200": {
                         "description": "Paginated list"
                     }
-                }
-            }
-        },
-        "/api/people/{person}/like": {
-            "post": {
-                "tags": [
-                    "People"
-                ],
-                "summary": "Like a person",
-                "operationId": "949e15bdb47e1f8689f917d85294c1e2",
-                "parameters": [
+                },
+                "security": [
                     {
-                        "name": "person",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
+                        "bearerAuth": []
                     }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Liked"
-                    }
-                }
-            }
-        },
-        "/api/people/{person}/dislike": {
-            "post": {
-                "tags": [
-                    "People"
-                ],
-                "summary": "Dislike a person",
-                "operationId": "b534611188d4924dce8587394469643f",
-                "parameters": [
-                    {
-                        "name": "person",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Disliked"
-                    }
-                }
-            }
-        },
-        "/api/people/liked": {
-            "get": {
-                "tags": [
-                    "People"
-                ],
-                "summary": "List people liked by current user",
-                "operationId": "38519728dc0f5b1e6338049042887b59",
-                "responses": {
-                    "200": {
-                        "description": "List"
-                    }
-                }
-            }
-        },
-        "/api/people": {
+                ]
+            },
             "post": {
                 "tags": [
                     "People"
@@ -133,7 +74,119 @@
                     "201": {
                         "description": "Created"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/people/recommended": {
+            "get": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "List recommended people (paginated)",
+                "operationId": "e9ee91323659439fb15215c3f72942b1",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated list"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/people/liked": {
+            "get": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "List people liked by current user",
+                "operationId": "38519728dc0f5b1e6338049042887b59",
+                "responses": {
+                    "200": {
+                        "description": "List"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/people/{person}/like": {
+            "post": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "Like a person",
+                "operationId": "949e15bdb47e1f8689f917d85294c1e2",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liked"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/people/{person}/dislike": {
+            "post": {
+                "tags": [
+                    "People"
+                ],
+                "summary": "Dislike a person",
+                "operationId": "b534611188d4924dce8587394469643f",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Disliked"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/people/{person}": {
@@ -143,11 +196,26 @@
                 ],
                 "summary": "show single person",
                 "operationId": "eb6a87d13bb66128aeb245b9081913aa",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful operation"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
@@ -155,11 +223,26 @@
                 ],
                 "summary": "delete person",
                 "operationId": "86aad64e21a3d78a4696d405cd26967d",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful operation"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "patch": {
                 "tags": [
@@ -167,11 +250,63 @@
                 ],
                 "summary": "update person (partial)",
                 "operationId": "7c4aad1982a0ad5f4821548645fa7419",
+                "parameters": [
+                    {
+                        "name": "person",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "age"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Anton"
+                                    },
+                                    "age": {
+                                        "type": "integer",
+                                        "example": "25"
+                                    },
+                                    "location": {
+                                        "type": "string",
+                                        "example": "bali"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Successful operation"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
             }
         }
     },
@@ -179,6 +314,11 @@
         {
             "name": "People",
             "description": "People"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
         }
     ]
 }
