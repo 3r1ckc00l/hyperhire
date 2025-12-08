@@ -13,10 +13,10 @@ return new class extends Migration {
         Schema::create('people', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->integer('age');
-            $table->string('pictures')->nullable();
+            $table->unsignedInteger('age');
+            $table->json('pictures')->nullable(); // JSON array of storage paths
             $table->string('location')->nullable();
-            $table->integer('likes_count')->default(0);
+            $table->unsignedInteger('likes_count')->default(0); // denormalized count for fast sorting
             $table->timestamps();
         });
     }
